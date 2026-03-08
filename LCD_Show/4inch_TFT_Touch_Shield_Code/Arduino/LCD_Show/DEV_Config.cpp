@@ -9,6 +9,20 @@
 #include "DEV_Config.h"
 #include <SPI.h>
 
+// From Grok
+// Clock Speed Guidelines (replace 8000000 with one of these)Many LCD drivers (ST7735, ILI9341, etc.) work reliably at these speeds:
+
+// Desired speed            Use this value  Old equivalent
+// 8 MHz                    8000000         ≈ SPI_CLOCK_DIV2 (on 16 MHz AVR)
+// 4 MHz                    4000000         SPI_CLOCK_DIV4
+// 2 MHz                    2000000         SPI_CLOCK_DIV8
+// 1 MHz                    1000000         SPI_CLOCK_DIV16
+// Maximum safe (AVR Uno)   8000000         SPI_CLOCK_DIV2 
+// Very conservative        1000000         —
+
+#define SPI_CLOCK_DIV2 8000000
+
+
 /********************************************************************************
   function:    System Init and exit
   note:
@@ -25,9 +39,16 @@ uint8_t System_Init(void)
   //set Serial
   Serial.begin(115200);
   
+  // Grok says these functions are out of date in the Arduino SPI library as of IDE v1.6.0 in 2015
+  #ifdef HACK
   SPI.setDataMode(SPI_MODE0);
   SPI.setBitOrder(MSBFIRST);
   SPI.setClockDivider(SPI_CLOCK_DIV2);
+  #endif
+
+  // Configure SPI settings just for this transaction
+  SPI.beginTransaction(SPISettings(8000000, MSBFIRST, SPI_MODE0));
+
   SPI.begin();
 
   return 0;
