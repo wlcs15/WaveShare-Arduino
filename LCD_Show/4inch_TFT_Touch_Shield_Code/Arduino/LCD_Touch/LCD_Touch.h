@@ -46,9 +46,18 @@ typedef struct{
 	DOT_PIXEL DotPixel; 
 }TP_DRAW;
 
+// Added a public variable - Very bad coding practice
+extern TP_DEV sTP_DEV;
+
 void TP_GetAdFac(void);
 void TP_Adjust(void);
 void TP_Dialog(void);
 void TP_DrawBoard(void);
 void TP_Init( LCD_SCAN_DIR Lcd_ScanDir );
+
+// Grok - Recommended I add these function prototypes
+bool TP_Read_TwiceADC(uint16_t *pXCh_Adc, uint16_t  *pYCh_Adc );
+void TP_Read_ADC_XY(uint16_t *pXCh_Adc, uint16_t  *pYCh_Adc );
+extern unsigned char TP_Scan(unsigned char chCoordType);
+
 #endif

@@ -17,7 +17,12 @@
 #include <math.h>
 
 extern LCD_DIS sLCD_DIS;
-static TP_DEV sTP_DEV;
+
+// Grok recommended this be a public variable
+#ifdef HACK
+static 
+#endif
+TP_DEV sTP_DEV;
 static TP_DRAW sTP_Draw;
 /*******************************************************************************
   function:
@@ -30,7 +35,14 @@ static unsigned int TP_Read_ADC(unsigned char CMD)
 {
   unsigned int Data = 0;
 
+#ifdef HACK
   SPI.setClockDivider(SPI_CLOCK_DIV8);
+#endif
+
+  // Configure SPI settings just for this transaction
+  SPI.beginTransaction(SPISettings(SPI_CLOCK_DIV8, MSBFIRST, SPI_MODE0));
+
+
   SPI.begin();
 
   TP_CS_0;
@@ -44,7 +56,13 @@ static unsigned int TP_Read_ADC(unsigned char CMD)
   Data >>= 3;//5bit
   TP_CS_1;
 
+#ifdef HACK
   SPI.setClockDivider(SPI_CLOCK_DIV2);
+#endif
+
+  // Configure SPI settings just for this transaction
+  SPI.beginTransaction(SPISettings(SPI_CLOCK_DIV2, MSBFIRST, SPI_MODE0));
+
   SPI.begin();
 
   return Data;
@@ -99,7 +117,10 @@ static unsigned int TP_Read_ADC_Average(unsigned char Channel_Cmd)
     Channel_Cmd :   0x90 :Read channel Y +
                     0xd0 :Read channel x +
 *******************************************************************************/
-static void TP_Read_ADC_XY(unsigned int *pXCh_Adc, unsigned int  *pYCh_Adc )
+#ifdef HACK
+static 
+#endif
+void TP_Read_ADC_XY(uint16_t *pXCh_Adc, uint16_t  *pYCh_Adc )
 {
   *pXCh_Adc = TP_Read_ADC_Average(0xD0);
   *pYCh_Adc = TP_Read_ADC_Average(0x90);
@@ -114,9 +135,15 @@ static void TP_Read_ADC_XY(unsigned int *pXCh_Adc, unsigned int  *pYCh_Adc )
                     pXCh_Adc = 0xd0 :Read channel x +
 *******************************************************************************/
 #define ERR_RANGE 50    //tolerance scope
-static bool TP_Read_TwiceADC(unsigned int *pXCh_Adc, unsigned int  *pYCh_Adc )
+
+// Grok - Recommended this be a public function and no longer be hidden from the main loop
+#ifdef HACK
+static 
+#endif
+bool TP_Read_TwiceADC(uint16_t *pXCh_Adc, uint16_t  *pYCh_Adc )
 {
-  unsigned int XCh_Adc1, YCh_Adc1, XCh_Adc2, YCh_Adc2;
+  // Grok - Changed these from unsigned int to uint16_t to fix compiler warnings
+  uint16_t XCh_Adc1, YCh_Adc1, XCh_Adc2, YCh_Adc2;
 
   //Read the ADC values Read the ADC values twice
   TP_Read_ADC_XY(&XCh_Adc1, &YCh_Adc1);
@@ -146,7 +173,11 @@ static bool TP_Read_TwiceADC(unsigned int *pXCh_Adc, unsigned int  *pYCh_Adc )
                     1 : calibration
                     0 : relative position
 *******************************************************************************/
-static unsigned char TP_Scan(unsigned char chCoordType)
+// Grok - Recommended this be a public function so it can be called from the main loop
+#ifdef HACK
+static 
+#endif
+unsigned char TP_Scan(unsigned char chCoordType)
 {
   //In X, Y coordinate measurement, IRQ is disabled and output is low
   if (!GET_TP_IRQ) {//Press the button to press

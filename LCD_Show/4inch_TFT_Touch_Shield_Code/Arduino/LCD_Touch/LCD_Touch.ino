@@ -2,6 +2,8 @@
 #include "LCD_Driver.h"
 #include "LCD_GUI.h"
 #include "LCD_Touch.h"
+#include <SPI.h> // Added for the Serial print functions
+
 
 void setup()
 {
@@ -22,6 +24,14 @@ void setup()
 
 void loop()
 {
+  // Recommended by Grok to solve Touch Screen not functional
+  if (TP_Scan(0)) {  // or whatever the scan call is
+    Serial.print("X: "); Serial.print(sTP_DEV.Xpoint);
+    Serial.print(" Y: "); Serial.print(sTP_DEV.Ypoint);
+    Serial.println();
+    }
+
+  delay(100);
   TP_DrawBoard();
 }
 

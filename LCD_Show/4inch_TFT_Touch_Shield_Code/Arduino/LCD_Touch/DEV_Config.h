@@ -11,6 +11,21 @@
 
 #include <SPI.h>
 #include <Wire.h>
+// From Grok
+// Clock Speed Guidelines (replace 8000000 with one of these)Many LCD drivers (ST7735, ILI9341, etc.) work reliably at these speeds:
+
+// Desired speed            Use this value  Old equivalent
+// 8 MHz                    8000000         ≈ SPI_CLOCK_DIV2 (on 16 MHz AVR)
+// 4 MHz                    4000000         SPI_CLOCK_DIV4
+// 2 MHz                    2000000         SPI_CLOCK_DIV8
+// 1 MHz                    1000000         SPI_CLOCK_DIV16
+// Maximum safe (AVR Uno)   8000000         SPI_CLOCK_DIV2 
+// Very conservative        1000000         —
+
+#define SPI_CLOCK_DIV2 8000000
+#define SPI_CLOCK_DIV8 2000000
+
+
 
 #define USE_SPI_4W 1
 #define USE_IIC    0
@@ -52,4 +67,5 @@ void Driver_Delay_ms(unsigned long xms);
 void Driver_Delay_us(int xus);
 
 #endif
+
 

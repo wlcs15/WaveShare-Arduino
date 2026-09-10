@@ -24,10 +24,17 @@ uint8_t System_Init(void)
   digitalWrite(TP_IRQ, HIGH);
 
   Serial.begin(115200);
-  
+   
+// Grok says these functions are out of date in the Arduino SPI library as of IDE v1.6.0 in 2015
+#ifdef HACK
   SPI.setDataMode(SPI_MODE0);
   SPI.setBitOrder(MSBFIRST);
   SPI.setClockDivider(SPI_CLOCK_DIV2);
+#endif
+
+  // Configure SPI settings just for this transaction
+  SPI.beginTransaction(SPISettings(SPI_CLOCK_DIV2, MSBFIRST, SPI_MODE0));
+
   SPI.begin();
 
   return 0;
@@ -54,3 +61,4 @@ void Driver_Delay_us(int xus)
 {
   for (int j = xus; j > 0; j--);
 }
+
